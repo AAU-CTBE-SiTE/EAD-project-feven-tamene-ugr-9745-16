@@ -1,54 +1,44 @@
-HOVENTRA
-Hotel Procurement and Supplier Management System
-HOVENTRA is a web-based enterprise application designed to simplify and manage the procurement and supplier management processes of a hotel.
-- About the Project
-Hotels need different materials and supplies for their daily operations, including food products, cleaning materials, maintenance equipment, furniture, and other essential items.
+# HOVENTRA
+### Hotel Procurement and Supplier Management System
 
-Managing these purchasing activities manually through paperwork, spreadsheets, and separate communication channels can lead to delays, inaccurate records, poor supplier coordination, and difficulties monitoring expenses and inventory.
+HOVENTRA is a web-based enterprise application designed to simplify hotel procurement, supplier management, and inventory operations.
 
-HOVENTRA aims to solve these challenges by providing a centralized digital platform where hotel departments can request supplies, managers can approve purchase requests, procurement officers can manage suppliers and quotations, and storekeepers can record deliveries and monitor inventory.
+## About the Project
 
-The system is being developed using a microservices architecture to provide modularity, maintainability, and scalability.
+Hotels require various supplies for daily operations, including food, cleaning materials, maintenance equipment, and furniture.
 
-Current Development Progress
+Managing procurement manually can cause delays, inaccurate records, poor supplier coordination, and difficulties tracking expenses and inventory.
 
- – Project Setup-Done
+HOVENTRA provides a centralized platform where:
+- Hotel departments submit supply requests.
+- Managers review and approve requests.
+- Procurement officers manage suppliers and quotations.
+- Storekeepers record deliveries and monitor inventory.
 
-Established the project structure.
+The system uses a **microservices architecture** to support modularity, maintainability, and scalability.
 
-Prepared the development environment.
+## Development Progress
 
-Created the Spring Boot microservice projects.
+| Component | Status |
+|---|---|
+| Project Setup | Completed |
+| Microservices Infrastructure | Completed |
+| Database Infrastructure | Completed |
+| Database Schema & Flyway Migrations | In Progress |
 
- – Microservices Infrastructure-Done
+## Technology Stack
 
-Configured Spring Cloud Config Server.
+- Java 21
+- Spring Boot
+- Spring Cloud
+- React + Vite
+- MySQL
+- Spring Data JPA
+- Docker
 
-Configured Eureka Discovery Server.
+## Project Information
 
-Configured API Gateway.
-
-Connected the business services to Eureka.
-
-Tested service communication through the API Gateway.
-
-– Database Infrastructure-Done
-
-Created the three MySQL databases.
-
-Configured the hotel_app database account.
-
-Granted database permissions.
-
-Configured the DB_PASSWORD environment variable.
-
-Verified application startup and service registration.
-
-– Database Schema
-
-In progress: designing database tables and implementing Flyway migrations.
-
-Project Name: HOVENTRA
-Project Type: Enterprise Web Application
-Domain: Hotel Procurement and Supplier Management
-Development Status: In Progress
+- **Project Name:** HOVENTRA
+- **Type:** Enterprise Web Application
+- **Domain:** Hotel Procurement and Supplier Management
+- **Status:** In Development
