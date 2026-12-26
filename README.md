@@ -37,6 +37,7 @@ The system uses a **microservices architecture** to support modularity, maintain
 | Input Validation | Completed |
 | JWT Authentication Testing | Completed |
 | Eureka Registration & Gateway Integration | Completed |
+| Centralized Swagger Documentation | Completed |
 | Database Schema & Flyway Migrations | In Progress |
 | Frontend Development | Pending |
 | AI Integration | Pending |
@@ -91,6 +92,32 @@ HOVENTRA follows a microservices architecture consisting of:
 | Procurement Service | 8082 |
 | Supplier & Inventory Service | 8083 |
 
+## API Documentation – Swagger UI
+
+HOVENTRA uses Springdoc OpenAPI and Swagger UI to provide interactive API documentation for its microservices.
+
+The API Gateway provides centralized access to all three business services through one Swagger interface.
+
+**Centralized Swagger UI:**
+
+http://localhost:8080/swagger-ui/index.html
+
+### Available API Documentation
+
+| Microservice | Direct Swagger UI |
+|---|---|
+| User Service | http://localhost:8081/swagger-ui/index.html |
+| Procurement Service | http://localhost:8082/swagger-ui/index.html |
+| Supplier & Inventory Service | http://localhost:8083/swagger-ui/index.html |
+
+The centralized Swagger interface provides:
+
+- Interactive API endpoint documentation.
+- Request and response schema descriptions.
+- Documentation for all three business services.
+- Centralized API access through the Spring Cloud Gateway.
+- Support for testing protected endpoints using JWT authentication.
+
 ## Testing & Verification
 
 The backend has successfully passed the following verification checks:
@@ -98,12 +125,18 @@ The backend has successfully passed the following verification checks:
 - All six Spring Boot applications build and start successfully.
 - All four client applications register with Eureka.
 - API Gateway successfully routes requests to all three business services.
+- Centralized Swagger documentation successfully displays all three service definitions.
+- Swagger requests use the API Gateway address (`http://localhost:8080`).
 - JWT authentication and authorization responses have been tested.
+- Unauthenticated requests to protected endpoints return HTTP 401.
+- Login with valid test credentials returns HTTP 200.
+- Authenticated requests using a valid JWT successfully access protected endpoints.
 - Global exception handling has been tested.
 - Missing resources return HTTP 404.
 - Invalid input returns HTTP 400.
 - Duplicate category and email cases return HTTP 409.
 - Supplier, category, and item operations have been tested.
+- Gateway health-check endpoints for all three business services return HTTP 200.
 
 ## Project Information
 
@@ -111,4 +144,4 @@ The backend has successfully passed the following verification checks:
 - **Type:** Enterprise Web Application
 - **Domain:** Hotel Procurement and Supplier Management
 - **Architecture:** Microservices
-- **Development Stage:** Backend Development Completed for Current Scope; Frontend and Remaining Integrations in Progress
+- **Development Stage:** Backend Development Completed for Current Scope; Frontend and Remaining Integrations in Progress.
