@@ -5,6 +5,7 @@ import com.hotel.supplier_inventory_service.entity.Item;
 import com.hotel.supplier_inventory_service.repository.CategoryRepository;
 import com.hotel.supplier_inventory_service.repository.ItemRepository;
 import org.springframework.stereotype.Service;
+import jakarta.persistence.EntityNotFoundException;
 
 import java.util.List;
 
@@ -28,8 +29,9 @@ public class ItemService {
 
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() ->
-                        new RuntimeException("Category not found with ID: " + categoryId));
-
+                new EntityNotFoundException(
+                        "Category not found with ID: " + categoryId
+                ));
         item.setCategory(category);
 
         return itemRepository.save(item);
@@ -42,12 +44,17 @@ public class ItemService {
     public Item getItemById(Long id) {
         return itemRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Item not found with ID: " + id));
+                        new EntityNotFoundException(
+                                "Item not found with ID: " + id
+                        )
+                );
     }
 
     public List<Item> getItemsByCategory(Long categoryId) {
         if (!categoryRepository.existsById(categoryId)) {
-            throw new RuntimeException("Category not found with ID: " + categoryId);
+            throw new EntityNotFoundException(
+                    "Category not found with ID: " + categoryId
+            );
         }
 
         return itemRepository.findByCategoryId(categoryId);
@@ -70,8 +77,9 @@ public class ItemService {
 
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() ->
-                        new RuntimeException("Category not found with ID: " + categoryId));
-
+                        new EntityNotFoundException(
+                                "Category not found with ID: " + categoryId
+                        ));
         existingItem.setName(updatedItem.getName());
         existingItem.setCategory(category);
         existingItem.setUnit(updatedItem.getUnit());
@@ -83,8 +91,7 @@ public class ItemService {
 
         return itemRepository.findById(savedItem.getId())
                 .orElseThrow(() ->
-                        new RuntimeException("Updated item could not be retrieved"));
-    }
+                        new EntityNotFoundException("Updated item could not be retrieved"));}
 
     public void deleteItem(Long id) {
         Item item = getItemById(id);
@@ -92,13 +99,18 @@ public class ItemService {
     }
 
     private void validateStock(Item item) {
-        if (item.getQuantityInStock() == null || item.getQuantityInStock() < 0) {
-            throw new RuntimeException("Stock quantity cannot be negative or empty");
+        if (item.getQuantityInStock() == null
+                || item.getQuantityInStock() < 0) {
+            throw new IllegalArgumentException(
+                    "Stock quantity cannot be negative or empty"
+            );
         }
 
-        if (item.getReorderLevel() == null || item.getReorderLevel() < 0) {
-            throw new RuntimeException("Reorder level cannot be negative or empty");
+        if (item.getReorderLevel() == null
+                || item.getReorderLevel() < 0) {
+            throw new IllegalArgumentException(
+                    "Reorder level cannot be negative or empty"
+            );
         }
-    }
-}
+    }}
 

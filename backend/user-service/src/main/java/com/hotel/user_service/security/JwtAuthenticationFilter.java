@@ -1,4 +1,3 @@
-
 package com.hotel.user_service.security;
 
 import jakarta.servlet.FilterChain;
@@ -75,6 +74,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             .setAuthentication(authentication);
                 }
             }
+
         } catch (Exception exception) {
             // Invalid or expired tokens remain unauthenticated.
         }

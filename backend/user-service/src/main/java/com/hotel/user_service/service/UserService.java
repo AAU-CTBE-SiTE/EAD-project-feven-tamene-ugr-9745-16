@@ -1,4 +1,3 @@
-
 package com.hotel.user_service.service;
 
 import com.hotel.user_service.dto.RegisterRequest;
@@ -33,7 +32,7 @@ public class UserService {
     public UserResponse register(RegisterRequest request) {
 
         if (userRepository.existsByEmail(request.email())) {
-            throw new RuntimeException("Email already registered");
+            throw new IllegalStateException("Email already registered");
         }
 
         User user = new User();
@@ -47,14 +46,16 @@ public class UserService {
             Department department = departmentRepository
                     .findById(request.departmentId())
                     .orElseThrow(() ->
-                            new RuntimeException("Department not found"));
+                            new jakarta.persistence.EntityNotFoundException(
+                                    "Department not found"
+                            ));
 
             user.setDepartment(department);
         }
 
         Role employeeRole = roleRepository.findByName("EMPLOYEE")
                 .orElseThrow(() ->
-                        new RuntimeException("EMPLOYEE role not found"));
+                        new IllegalStateException("EMPLOYEE role not found"));
 
         user.getRoles().add(employeeRole);
 
@@ -76,5 +77,16 @@ public class UserService {
                         .map(Role::getName)
                         .collect(Collectors.toSet())
         );
+    }
+    public void resetTestPassword(String newPassword) {
+        User user = userRepository.findByEmail("employee@test.com")
+                .orElseThrow(() ->
+                        new jakarta.persistence.EntityNotFoundException(
+                                "Test user not found"
+                        ));
+
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+
+        userRepository.save(user);
     }
 }

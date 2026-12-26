@@ -6,6 +6,7 @@ import com.hotel.user_service.repository.UserRepository;
 import com.hotel.user_service.security.JwtService;
 import org.springframework.security.authentication.*;
 import org.springframework.stereotype.Service;
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class AuthService {
@@ -31,8 +32,8 @@ public class AuthService {
         );
 
         User user = userRepository.findByEmail(request.email())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
+                .orElseThrow(() ->
+                        new EntityNotFoundException("User not found"));
         String token = jwtService.generateToken(user);
 
         return new AuthResponse(

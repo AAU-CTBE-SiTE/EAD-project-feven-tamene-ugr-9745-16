@@ -1,9 +1,9 @@
-
 package com.hotel.supplier_inventory_service.service;
 
 import com.hotel.supplier_inventory_service.entity.Category;
 import com.hotel.supplier_inventory_service.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
+import jakarta.persistence.EntityNotFoundException;
 
 import java.util.List;
 
@@ -18,7 +18,9 @@ public class CategoryService {
 
     public Category createCategory(Category category) {
         if (categoryRepository.existsByName(category.getName())) {
-            throw new RuntimeException("Category already exists: " + category.getName());
+            throw new IllegalStateException(
+                    "Category already exists: " + category.getName()
+            );
         }
 
         return categoryRepository.save(category);
@@ -31,7 +33,10 @@ public class CategoryService {
     public Category getCategoryById(Long id) {
         return categoryRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Category not found with ID: " + id));
+                        new EntityNotFoundException(
+                                "Category not found with ID: " + id
+                        )
+                );
     }
 
     public Category updateCategory(Long id, Category updatedCategory) {
@@ -39,7 +44,9 @@ public class CategoryService {
 
         if (!existingCategory.getName().equals(updatedCategory.getName())
                 && categoryRepository.existsByName(updatedCategory.getName())) {
-            throw new RuntimeException("Category already exists: " + updatedCategory.getName());
+            throw new IllegalStateException(
+                    "Category already exists: " + updatedCategory.getName()
+            );
         }
 
         existingCategory.setName(updatedCategory.getName());

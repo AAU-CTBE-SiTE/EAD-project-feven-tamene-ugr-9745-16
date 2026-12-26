@@ -32,7 +32,11 @@ The system uses a **microservices architecture** to support modularity, maintain
 | Supplier Management | Completed |
 | Category Management | Completed |
 | Item & Inventory Management | Completed |
-| Procurement Service | In Progress |
+| Procurement Service | Completed |
+| Global Exception Handling | Completed |
+| Input Validation | Completed |
+| JWT Authentication Testing | Completed |
+| Eureka Registration & Gateway Integration | Completed |
 | Database Schema & Flyway Migrations | In Progress |
 | Frontend Development | Pending |
 | AI Integration | Pending |
@@ -40,19 +44,28 @@ The system uses a **microservices architecture** to support modularity, maintain
 
 ## Technology Stack
 
+### Backend
 - Java 21
-- Spring Boot 3.x / compatible Spring Boot version
+- Spring Boot
 - Spring Cloud Gateway
 - Netflix Eureka
 - Spring Cloud Config
-- React + Vite + JavaScript
-- MySQL
 - Spring Data JPA / Hibernate
 - Spring Security
 - JWT Authentication
 - BCrypt Password Encryption
-- Spring AI
 - Springdoc OpenAPI / Swagger
+
+### Frontend
+- React
+- Vite
+- JavaScript
+
+### Database
+- MySQL
+
+### AI & DevOps
+- Spring AI
 - Docker and Docker Compose
 - GitHub Actions
 
@@ -67,10 +80,35 @@ HOVENTRA follows a microservices architecture consisting of:
 - **Supplier & Inventory Service:** Supplier, category, and item management.
 - **Procurement Service:** Purchase requests and procurement workflows.
 
+## Backend Application Ports
+
+| Application | Port |
+|---|---:|
+| Config Server | 8889 |
+| Eureka Discovery Server | 8761 |
+| API Gateway | 8080 |
+| User Service | 8081 |
+| Procurement Service | 8082 |
+| Supplier & Inventory Service | 8083 |
+
+## Testing & Verification
+
+The backend has successfully passed the following verification checks:
+
+- All six Spring Boot applications build and start successfully.
+- All four client applications register with Eureka.
+- API Gateway successfully routes requests to all three business services.
+- JWT authentication and authorization responses have been tested.
+- Global exception handling has been tested.
+- Missing resources return HTTP 404.
+- Invalid input returns HTTP 400.
+- Duplicate category and email cases return HTTP 409.
+- Supplier, category, and item operations have been tested.
+
 ## Project Information
 
 - **Project Name:** HOVENTRA
 - **Type:** Enterprise Web Application
 - **Domain:** Hotel Procurement and Supplier Management
 - **Architecture:** Microservices
-- **Status:** In Development
+- **Development Stage:** Backend Development Completed for Current Scope; Frontend and Remaining Integrations in Progress

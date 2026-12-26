@@ -1,4 +1,3 @@
-
 package com.hotel.user_service.entity;
 
 import jakarta.persistence.*;

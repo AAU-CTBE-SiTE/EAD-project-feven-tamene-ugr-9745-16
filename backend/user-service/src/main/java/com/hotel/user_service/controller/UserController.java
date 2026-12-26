@@ -32,4 +32,14 @@ public class UserController {
                 .map(userService::toResponse)
                 .toList();
     }
+    @GetMapping("/{id}")
+    public UserResponse getUserById(@PathVariable Long id) {
+        return userRepository.findById(id)
+                .map(userService::toResponse)
+                .orElseThrow(() ->
+                        new jakarta.persistence.EntityNotFoundException(
+                                "User not found with ID: " + id
+                        )
+                );
+    }
 }

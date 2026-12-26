@@ -1,4 +1,3 @@
-
 package com.hotel.supplier_inventory_service.repository;
 
 import com.hotel.supplier_inventory_service.entity.Item;

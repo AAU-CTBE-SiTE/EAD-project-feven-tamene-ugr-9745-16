@@ -1,4 +1,3 @@
-
 package com.hotel.supplier_inventory_service.controller;
 
 import com.hotel.supplier_inventory_service.entity.Category;

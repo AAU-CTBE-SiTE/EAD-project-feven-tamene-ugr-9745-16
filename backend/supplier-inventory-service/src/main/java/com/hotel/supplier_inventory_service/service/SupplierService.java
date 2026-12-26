@@ -1,9 +1,9 @@
-
 package com.hotel.supplier_inventory_service.service;
 
 import com.hotel.supplier_inventory_service.entity.Supplier;
 import com.hotel.supplier_inventory_service.repository.SupplierRepository;
 import org.springframework.stereotype.Service;
+import jakarta.persistence.EntityNotFoundException;
 
 import java.util.List;
 
@@ -27,9 +27,11 @@ public class SupplierService {
     public Supplier getSupplierById(Long id) {
         return supplierRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Supplier not found with ID: " + id));
+                        new EntityNotFoundException(
+                                "Supplier not found with ID: " + id
+                        )
+                );
     }
-
     public Supplier updateSupplier(Long id, Supplier updatedSupplier) {
         Supplier existingSupplier = getSupplierById(id);
 
