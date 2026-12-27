@@ -36,7 +36,7 @@ public class PurchaseOrder {
     private LocalDate expectedDeliveryDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 30)
     private PurchaseOrderStatus status = PurchaseOrderStatus.CREATED;
 
     @Column(name = "total_amount", nullable = false,
