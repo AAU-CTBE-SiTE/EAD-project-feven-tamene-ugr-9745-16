@@ -38,7 +38,8 @@ The system uses a **microservices architecture** to support modularity, maintain
 | JWT Authentication Testing | Completed |
 | Eureka Registration & Gateway Integration | Completed |
 | Centralized Swagger Documentation | Completed |
-| Database Schema & Flyway Migrations | In Progress |
+| Database Schema Review | Completed |
+| Flyway Database Migrations | Completed |
 | Frontend Development | Pending |
 | AI Integration | Pending |
 | Docker & CI/CD | Pending |
@@ -55,6 +56,7 @@ The system uses a **microservices architecture** to support modularity, maintain
 - Spring Security
 - JWT Authentication
 - BCrypt Password Encryption
+- Flyway Database Migration
 - Springdoc OpenAPI / Swagger
 
 ### Frontend
@@ -80,6 +82,8 @@ HOVENTRA follows a microservices architecture consisting of:
 - **User Service:** User management, roles, and authentication.
 - **Supplier & Inventory Service:** Supplier, category, and item management.
 - **Procurement Service:** Purchase requests and procurement workflows.
+
+Each business microservice manages its own MySQL database.
 
 ## Backend Application Ports
 
@@ -118,14 +122,48 @@ The centralized Swagger interface provides:
 - Centralized API access through the Spring Cloud Gateway.
 - Support for testing protected endpoints using JWT authentication.
 
+## Database Management & Flyway Migrations
+
+HOVENTRA uses MySQL for persistent data storage and Flyway for version-controlled database schema management.
+
+The application maintains three separate databases:
+
+| Database | Microservice |
+|---|---|
+| `user_db` | User Service |
+| `procurement_db` | Procurement Service |
+| `inventory_db` | Supplier & Inventory Service |
+
+Flyway manages database schema changes through versioned SQL migration scripts.
+
+### Migration Status
+
+| Microservice | Migration Versions | Status |
+|---|---|---|
+| User Service | V1, V2, V3 | Validated |
+| Procurement Service | V1 | Validated |
+| Supplier & Inventory Service | V1 | Validated |
+
+Completed database management tasks include:
+
+- Reviewed database tables, columns, indexes, primary keys, and foreign-key relationships.
+- Compared Java entity mappings with existing MySQL database structures.
+- Reconstructed the missing Supplier & Inventory V1 migration from the existing database schema.
+- Reconciled the Supplier & Inventory Flyway migration checksum.
+- Added User Service V3 to remove the obsolete single-role column.
+- Successfully validated all three services' Flyway migration histories.
+- Verified Hibernate schema validation using `ddl-auto: validate`.
+- Created database backups before migration reconciliation.
+- Verified that existing user accounts and role assignments were preserved.
+
 ## Testing & Verification
 
 The backend has successfully passed the following verification checks:
 
-- All six Spring Boot applications build and start successfully.
-- All four client applications register with Eureka.
-- API Gateway successfully routes requests to all three business services.
-- Centralized Swagger documentation successfully displays all three service definitions.
+- Backend microservices successfully compile and package with Java 21 compatibility.
+- Eureka Discovery Server successfully registers the business services.
+- API Gateway successfully routes requests to the three business services.
+- Centralized Swagger documentation provides access to all three service definitions.
 - Swagger requests use the API Gateway address (`http://localhost:8080`).
 - JWT authentication and authorization responses have been tested.
 - Unauthenticated requests to protected endpoints return HTTP 401.
@@ -137,6 +175,12 @@ The backend has successfully passed the following verification checks:
 - Duplicate category and email cases return HTTP 409.
 - Supplier, category, and item operations have been tested.
 - Gateway health-check endpoints for all three business services return HTTP 200.
+- Flyway successfully validated the migration history of all three databases.
+- User Service successfully applied migration V3.
+- Procurement Service successfully validated its V1 migration during startup.
+- Supplier & Inventory Service successfully validated its reconstructed V1 migration during startup.
+- Hibernate successfully initialized against all three existing database schemas.
+- Existing user accounts and role assignments were verified after migration.
 
 ## Project Information
 
@@ -144,4 +188,4 @@ The backend has successfully passed the following verification checks:
 - **Type:** Enterprise Web Application
 - **Domain:** Hotel Procurement and Supplier Management
 - **Architecture:** Microservices
-- **Development Stage:** Backend Development Completed for Current Scope; Frontend and Remaining Integrations in Progress.
+- **Development Stage:** Backend Core Development and Database Migration Management Completed; Frontend, AI Integration, and DevOps Implementation Pending.
