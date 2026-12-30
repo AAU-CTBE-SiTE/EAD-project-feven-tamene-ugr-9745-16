@@ -1,0 +1,301 @@
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
+  background: #f4f6fa;
+  color: #26364a;
+}
+
+.sidebar {
+  min-height: 100vh;
+  background: #142b49;
+  color: #ffffff;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 35px;
+}
+
+.brand-mark {
+  width: 43px;
+  height: 43px;
+  border-radius: 11px;
+  background: #c6a56b;
+  color: #142b49;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.brand-details h2 {
+  color: #ffffff;
+  font-size: 18px;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.brand-details span {
+  color: #c6a56b;
+  display: block;
+  font-size: 8px;
+  letter-spacing: 1px;
+  margin-top: 5px;
+}
+
+.sidebar-section-label {
+  color: #91a4bb;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  padding: 0 12px;
+  margin-bottom: 14px;
+}
+
+.sidebar-nav {
+  display: grid;
+  gap: 8px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 14px;
+  color: #c3cfdd;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.sidebar-link:hover {
+  background: #203d5f;
+  color: #ffffff;
+}
+
+.sidebar-link.active {
+  background: #c6a56b;
+  color: #142b49;
+  font-weight: 700;
+}
+
+.nav-icon {
+  width: 21px;
+  text-align: center;
+  font-size: 19px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+}
+
+.sidebar-note {
+  padding: 18px 12px;
+  margin-bottom: 15px;
+  border-top: 1px solid #314963;
+}
+
+.sidebar-note strong,
+.sidebar-note span {
+  display: block;
+}
+
+.sidebar-note strong {
+  color: #c6a56b;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.sidebar-note span {
+  color: #91a4bb;
+  font-size: 10px;
+  margin-top: 6px;
+}
+
+.sidebar-logout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  color: #f2d0d0;
+  background: transparent;
+  border: 1px solid #465a72;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.sidebar-logout:hover {
+  background: #203d5f;
+}
+
+.workspace {
+  min-width: 0;
+}
+
+.topbar {
+  min-height: 84px;
+  padding: 14px 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border-bottom: 1px solid #e7ebf1;
+}
+
+.topbar-title > span {
+  color: #a18453;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.topbar-title h2 {
+  color: #142b49;
+  font-size: 19px;
+  font-weight: 700;
+  margin: 5px 0 0;
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e9dfcc;
+  color: #142b49;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.user-details strong,
+.user-details span {
+  display: block;
+}
+
+.user-details strong {
+  color: #26364a;
+  font-size: 12px;
+}
+
+.user-details span {
+  color: #8491a3;
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.logout-button {
+  border: 1px solid #dce3eb;
+  background: #ffffff;
+  color: #40546e;
+  padding: 9px 13px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.logout-button:hover {
+  background: #f4f6fa;
+}
+
+.workspace-content {
+  padding: 32px;
+}
+
+@media (max-width: 850px) {
+  .app-shell {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    padding: 22px 10px;
+  }
+
+  .sidebar-brand {
+    justify-content: center;
+    padding: 0 0 30px;
+  }
+
+  .brand-details,
+  .sidebar-section-label,
+  .nav-text,
+  .sidebar-note {
+    display: none;
+  }
+
+  .sidebar-link,
+  .sidebar-logout {
+    justify-content: center;
+    padding: 13px 8px;
+  }
+
+  .topbar {
+    padding: 14px 18px;
+  }
+}
+
+@media (max-width: 550px) {
+  .app-shell {
+    display: block;
+  }
+
+  .sidebar {
+    min-height: auto;
+    padding: 12px;
+  }
+
+  .sidebar-brand {
+    justify-content: flex-start;
+    padding: 0 8px 12px;
+  }
+
+  .brand-details {
+    display: block;
+  }
+
+  .sidebar-nav {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .sidebar-link {
+    flex: 0 0 auto;
+  }
+
+  .sidebar-logout,
+  .sidebar-bottom,
+  .sidebar-section-label {
+    display: none;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .user-details {
+    display: none;
+  }
+
+  .workspace-content {
+    padding: 18px;
+  }
+}
