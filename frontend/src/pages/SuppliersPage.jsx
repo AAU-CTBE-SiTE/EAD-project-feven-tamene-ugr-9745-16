@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useState } from 'react'
+import { useAuth } from '../hooks/useAuth'
 import {
   getSuppliers,
   createSupplier,
@@ -16,6 +17,8 @@ const emptyForm = {
 }
 
 function SuppliersPage() {
+  const { user } = useAuth()
+  const canManage = (user?.roles || []).includes('PROCUREMENT_OFFICER') && !(user?.roles || []).includes('ADMIN')
   const [suppliers, setSuppliers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -204,12 +207,12 @@ function SuppliersPage() {
           </p>
         </div>
 
-        <button
+        {canManage && <button
           className="supplier-primary-btn"
           onClick={openAddForm}
         >
           + Add Supplier
-        </button>
+        </button>}
       </header>
 
       <section className="supplier-summary">
@@ -245,7 +248,7 @@ function SuppliersPage() {
         </div>
       )}
 
-      {showForm && (
+      {canManage && showForm && (
         <section className="supplier-form-card">
           <div className="supplier-form-heading">
             <div>
@@ -400,19 +403,19 @@ function SuppliersPage() {
                     </td>
                     <td>
                       <div className="supplier-actions">
-                        <button
+                        {canManage && <button
                           className="supplier-edit-btn"
                           onClick={() => openEditForm(supplier)}
                         >
                           Edit
-                        </button>
+                        </button>}
 
-                        <button
+                        {canManage && <button
                           className="supplier-delete-btn"
                           onClick={() => setSupplierToDelete(supplier)}
                         >
                           Delete
-                        </button>
+                        </button>}
                       </div>
                     </td>
                   </tr>
@@ -422,7 +425,7 @@ function SuppliersPage() {
           </div>
         )}
       </section>
-      {supplierToDelete && (
+      {canManage && supplierToDelete && (
         <div className="supplier-modal-overlay">
           <div
             className="supplier-confirm-modal"

@@ -1,0 +1,418 @@
+.quotations-page {
+  padding: 28px;
+  color: #243047;
+}
+
+.quotations-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.quotations-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.quotations-header p {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+.quotation-card {
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.quotation-card h2 {
+  margin: 0 0 22px;
+  font-size: 20px;
+}
+
+.quotation-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.quotation-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.quotation-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.quotation-field input,
+.quotation-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #dbe2ea;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #243047;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.quotation-field input:focus,
+.quotation-field textarea:focus {
+  border-color: #4169e1;
+  box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
+}
+
+.quotation-items-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 16px;
+}
+
+.quotation-items-heading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.quotation-item-row {
+  display: grid;
+  grid-template-columns: 0.8fr 1.5fr 0.8fr 1fr auto;
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  background: #f8fafc;
+  border: 1px solid #e8edf3;
+  border-radius: 9px;
+}
+
+.quotation-notes {
+  margin-top: 20px;
+}
+
+.quotation-refresh-btn,
+.quotation-add-btn,
+.quotation-submit-btn,
+.quotation-accept-btn,
+.quotation-reject-btn,
+.quotation-remove-btn {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.quotation-refresh-btn {
+  background: #edf2ff;
+  color: #3155b7;
+}
+
+.quotation-add-btn {
+  background: #edf2ff;
+  color: #3155b7;
+}
+
+.quotation-submit-btn {
+  margin-top: 22px;
+  background: #3155b7;
+  color: #ffffff;
+  padding: 12px 20px;
+}
+
+.quotation-submit-btn:hover {
+  background: #25449a;
+}
+
+.quotation-accept-btn {
+  background: #e7f7ed;
+  color: #18743b;
+}
+
+.quotation-reject-btn,
+.quotation-remove-btn {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.quotation-refresh-btn:disabled,
+.quotation-submit-btn:disabled,
+.quotation-remove-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quotation-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.quotation-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+}
+
+.quotation-table th,
+.quotation-table td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #edf0f4;
+  font-size: 13px;
+}
+
+.quotation-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.quotation-table td {
+  color: #334155;
+}
+
+.quotation-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #edf2f7;
+  color: #475569;
+}
+
+.quotation-status.submitted {
+  background: #fff4db;
+  color: #946200;
+}
+
+.quotation-status.accepted {
+  background: #e7f7ed;
+  color: #18743b;
+}
+
+.quotation-status.rejected {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.quotation-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.quotation-no-action {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.quotation-empty {
+  color: #718096;
+  text-align: center;
+  padding: 24px;
+}
+
+.quotation-alert {
+  padding: 13px 16px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.quotation-alert.error {
+  background: #fdecec;
+  color: #b42318;
+  border: 1px solid #f5caca;
+}
+
+.quotation-alert.success {
+  background: #e7f7ed;
+  color: #18743b;
+  border: 1px solid #c8ebd3;
+}
+
+@media (max-width: 900px) {
+  .quotation-item-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quotation-remove-btn {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .quotations-page {
+    padding: 16px;
+  }
+
+  .quotations-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .quotation-card {
+    padding: 16px;
+  }
+
+  .quotation-form-grid,
+  .quotation-item-row {
+    grid-template-columns: 1fr;
+  }
+}
+/* Confirmation Modal */
+.quotation-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.quotation-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+  background: #ffffff;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+  animation: quotationModalEnter 0.2s ease-out;
+}
+
+.quotation-modal-icon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.quotation-modal-icon.accept {
+  background: #e7f7ed;
+  color: #18743b;
+}
+
+.quotation-modal-icon.reject {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.quotation-modal h2 {
+  margin: 0 0 12px;
+  color: #243047;
+  font-size: 21px;
+}
+
+.quotation-modal p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.quotation-modal p strong {
+  color: #243047;
+}
+
+.quotation-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.quotation-modal-actions button {
+  min-width: 120px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.quotation-modal-cancel {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.quotation-modal-cancel:hover {
+  background: #e2e8f0;
+}
+
+.quotation-modal-confirm.accept {
+  background: #18743b;
+  color: #ffffff;
+}
+
+.quotation-modal-confirm.accept:hover {
+  background: #125c2e;
+}
+
+.quotation-modal-confirm.reject {
+  background: #b42318;
+  color: #ffffff;
+}
+
+.quotation-modal-confirm.reject:hover {
+  background: #921c14;
+}
+
+.quotation-modal-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@keyframes quotationModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .quotation-modal {
+    padding: 24px 18px;
+  }
+
+  .quotation-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .quotation-modal-actions button {
+    width: 100%;
+  }
+}

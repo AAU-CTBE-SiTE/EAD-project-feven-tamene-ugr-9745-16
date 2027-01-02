@@ -11,12 +11,13 @@ Managing procurement manually can cause delays, inaccurate records, poor supplie
 
 HOVENTRA provides a centralized platform where:
 
-- Hotel departments submit supply requests.
-- Managers review and approve requests.
-- Procurement officers manage suppliers and quotations.
-- Storekeepers record deliveries and monitor inventory.
+- Hotel employees submit purchase requests.
+- Department Heads review and approve requests within their departments.
+- Procurement Officers provide final approval, manage suppliers, compare quotations, and create purchase orders.
+- Storekeepers record delivered goods, manage goods receipts, and monitor inventory.
+- Administrators manage user accounts, roles, and departments.
 
-The system uses a **microservices architecture** to support modularity, maintainability, and scalability.
+The system follows a **microservices architecture** to support modularity, maintainability, and scalability.
 
 ## Development Progress
 
@@ -29,18 +30,27 @@ The system uses a **microservices architecture** to support modularity, maintain
 | API Gateway | Completed |
 | MySQL Database Integration | Completed |
 | User Service & Authentication | Completed |
+| Role-Based Access Control | Completed |
+| User and Department Management | Completed |
 | Supplier Management | Completed |
 | Category Management | Completed |
 | Item & Inventory Management | Completed |
 | Procurement Service | Completed |
+| Two-Stage Purchase Approval Workflow | Completed |
+| Supplier Quotation Management | Completed |
+| Purchase Order Management | Completed |
+| Goods Receipt Management | Completed |
+| Invoice Management | Completed |
 | Global Exception Handling | Completed |
 | Input Validation | Completed |
-| JWT Authentication Testing | Completed |
+| JWT Authentication and Authorization Testing | Completed |
 | Eureka Registration & Gateway Integration | Completed |
 | Centralized Swagger Documentation | Completed |
 | Database Schema Review | Completed |
 | Flyway Database Migrations | Completed |
-| Frontend Development | Pending |
+| Frontend Development | Completed |
+| Frontend and Backend Integration | Completed |
+| Role-Based Workflow Testing | Completed |
 | AI Integration | Pending |
 | Docker & CI/CD | Pending |
 
@@ -63,6 +73,7 @@ The system uses a **microservices architecture** to support modularity, maintain
 - React
 - Vite
 - JavaScript
+- React Router
 
 ### Database
 - MySQL
@@ -72,18 +83,66 @@ The system uses a **microservices architecture** to support modularity, maintain
 - Docker and Docker Compose
 - GitHub Actions
 
-## Architecture
+## System Architecture
 
 HOVENTRA follows a microservices architecture consisting of:
 
 - **Config Server:** Centralized configuration management.
-- **Eureka Server:** Service discovery and registration.
+- **Eureka Discovery Server:** Service discovery and registration.
 - **API Gateway:** Central entry point for client requests.
-- **User Service:** User management, roles, and authentication.
-- **Supplier & Inventory Service:** Supplier, category, and item management.
-- **Procurement Service:** Purchase requests and procurement workflows.
+- **User Service:** User management, authentication, roles, and departments.
+- **Supplier & Inventory Service:** Supplier, category, item, inventory, and goods receipt management.
+- **Procurement Service:** Purchase requests, approval workflows, quotations, purchase orders, and invoices.
 
 Each business microservice manages its own MySQL database.
+
+## User Roles and Responsibilities
+
+### Administrator
+- Create and manage user accounts.
+- Assign roles and departments.
+- Update and deactivate user accounts.
+- View purchase requests and their progress.
+- Cannot approve or reject purchase requests or quotations.
+
+### Employee
+- Submit purchase requests.
+- View personal purchase requests and their statuses.
+- Track request progress.
+- Cannot approve or reject requests.
+
+### Department Head
+- Review purchase requests from their department.
+- Approve or reject requests at the first approval stage.
+- Cannot approve requests belonging to other departments.
+
+### Procurement Officer
+- Review requests after Department Head approval.
+- Provide final procurement approval or rejection.
+- Manage suppliers and supplier quotations.
+- Compare supplier quotations and select an offer.
+- Create and manage purchase orders.
+- Record and manage invoices.
+
+### Storekeeper
+- View purchase request information.
+- Record goods received against purchase orders.
+- Monitor inventory and stock levels.
+- Cannot approve or reject purchase requests.
+
+## Procurement Workflow
+
+The application implements a two-stage purchase approval process followed by procurement and delivery management.
+
+1. **Purchase Request:** An Employee creates a purchase request.
+2. **Department Approval:** The Department Head reviews and approves or rejects the request.
+3. **Procurement Approval:** The Procurement Officer reviews the department-approved request and provides final approval.
+4. **Supplier Quotations:** The Procurement Officer creates and compares supplier quotations.
+5. **Supplier Selection:** An accepted quotation identifies the selected supplier.
+6. **Purchase Order:** The Procurement Officer creates a purchase order using the accepted quotation.
+7. **Goods Receipt:** The Storekeeper records the delivered goods.
+8. **Inventory Update:** Received quantities are reflected in inventory.
+9. **Invoice Management:** Invoices are recorded, verified, and tracked through payment.
 
 ## Backend Application Ports
 
@@ -99,8 +158,6 @@ Each business microservice manages its own MySQL database.
 ## API Documentation – Swagger UI
 
 HOVENTRA uses Springdoc OpenAPI and Swagger UI to provide interactive API documentation for its microservices.
-
-The API Gateway provides centralized access to all three business services through one Swagger interface.
 
 **Centralized Swagger UI:**
 
@@ -134,58 +191,72 @@ The application maintains three separate databases:
 | `procurement_db` | Procurement Service |
 | `inventory_db` | Supplier & Inventory Service |
 
-Flyway manages database schema changes through versioned SQL migration scripts.
+### Migration Versions
 
-### Migration Status
+| Microservice | Migration Versions |
+|---|---|
+| User Service | V1, V2, V3 |
+| Procurement Service | V1, V2, V3, V4 |
+| Supplier & Inventory Service | V1 |
 
-| Microservice | Migration Versions | Status |
-|---|---|---|
-| User Service | V1, V2, V3 | Validated |
-| Procurement Service | V1 | Validated |
-| Supplier & Inventory Service | V1 | Validated |
+Database management tasks include:
 
-Completed database management tasks include:
-
-- Reviewed database tables, columns, indexes, primary keys, and foreign-key relationships.
-- Compared Java entity mappings with existing MySQL database structures.
-- Reconstructed the missing Supplier & Inventory V1 migration from the existing database schema.
-- Reconciled the Supplier & Inventory Flyway migration checksum.
-- Added User Service V3 to remove the obsolete single-role column.
-- Successfully validated all three services' Flyway migration histories.
-- Verified Hibernate schema validation using `ddl-auto: validate`.
-- Created database backups before migration reconciliation.
-- Verified that existing user accounts and role assignments were preserved.
+- Reviewing database tables, columns, indexes, primary keys, and foreign-key relationships.
+- Comparing Java entity mappings with MySQL database structures.
+- Managing schema changes through versioned SQL migration scripts.
+- Reconciling existing database migration history.
+- Preserving existing user accounts and role assignments during schema updates.
+- Validating database schemas against Hibernate entity mappings.
 
 ## Testing & Verification
 
-The backend has successfully passed the following verification checks:
+The following functionality and integration checks have been tested:
 
-- Backend microservices successfully compile and package with Java 21 compatibility.
-- Eureka Discovery Server successfully registers the business services.
-- API Gateway successfully routes requests to the three business services.
-- Centralized Swagger documentation provides access to all three service definitions.
-- Swagger requests use the API Gateway address (`http://localhost:8080`).
-- JWT authentication and authorization responses have been tested.
+### Backend and Infrastructure
+- Backend microservices successfully compile and package.
+- Eureka Discovery Server registers the business services.
+- API Gateway routes requests to the three business services.
+- Centralized Swagger documentation provides access to the business service definitions.
+- JWT authentication and authorization have been tested.
 - Unauthenticated requests to protected endpoints return HTTP 401.
-- Login with valid test credentials returns HTTP 200.
-- Authenticated requests using a valid JWT successfully access protected endpoints.
-- Global exception handling has been tested.
+- Authenticated requests using valid JWT tokens access protected endpoints.
+- Global exception handling and input validation have been tested.
 - Missing resources return HTTP 404.
 - Invalid input returns HTTP 400.
-- Duplicate category and email cases return HTTP 409.
-- Supplier, category, and item operations have been tested.
-- Gateway health-check endpoints for all three business services return HTTP 200.
-- Flyway successfully validated the migration history of all three databases.
-- User Service successfully applied migration V3.
-- Procurement Service successfully validated its V1 migration during startup.
-- Supplier & Inventory Service successfully validated its reconstructed V1 migration during startup.
-- Hibernate successfully initialized against all three existing database schemas.
-- Existing user accounts and role assignments were verified after migration.
+- Duplicate resource cases return HTTP 409.
+
+### Frontend and Business Workflows
+- Frontend production build completes successfully using `npm run build`.
+- Login and role-based navigation have been tested.
+- User and department management interfaces are available to administrators.
+- Employees can create and view their purchase requests.
+- Department Heads can approve or reject requests at the first approval stage.
+- Procurement Officers can approve or reject requests at the second approval stage.
+- Administrators cannot approve or reject purchase requests.
+- Storekeepers can view requests without approval permissions.
+- Supplier records can be created and displayed.
+- Supplier quotations can be created and reviewed.
+- Accepted quotations can be used to create purchase orders.
+- Purchase order details and item information can be viewed.
+- Storekeepers can record goods receipts.
+- Inventory quantities update after goods receipt.
+- Invoices can be recorded, verified, and marked as paid.
 
 ## Project Information
 
 - **Project Name:** HOVENTRA
-- **Type:** Enterprise Web Application
+- **Project Type:** Enterprise Web Application
 - **Domain:** Hotel Procurement and Supplier Management
 - **Architecture:** Microservices
-- **Development Stage:** Backend Core Development and Database Migration Management Completed; Frontend, AI Integration, and DevOps Implementation Pending.
+- **Backend Development:** Completed
+- **Frontend Development:** Completed
+- **Business Workflow Testing:** Completed
+- **Remaining Development:** AI Integration, Docker, and CI/CD
+
+## Future Enhancements
+
+- AI-powered procurement assistance and analysis using Spring AI.
+- Containerization of microservices using Docker.
+- Service orchestration using Docker Compose.
+- Automated build and deployment workflows using GitHub Actions.
+

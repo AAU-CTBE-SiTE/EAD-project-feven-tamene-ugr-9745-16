@@ -13,6 +13,7 @@ import com.hotel.procurement_service.enums.PurchaseOrderStatus;
 import com.hotel.procurement_service.enums.PurchaseRequestStatus;
 import com.hotel.procurement_service.repository.PurchaseOrderRepository;
 import com.hotel.procurement_service.repository.PurchaseRequestRepository;
+import com.hotel.procurement_service.repository.QuotationRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,14 +34,15 @@ public class PurchaseOrderService {
 
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final PurchaseRequestRepository purchaseRequestRepository;
+    private final QuotationRepository quotationRepository;
 
     public PurchaseOrderService(
             PurchaseOrderRepository purchaseOrderRepository,
-            PurchaseRequestRepository purchaseRequestRepository) {
-
+            PurchaseRequestRepository purchaseRequestRepository,
+            QuotationRepository quotationRepository) {
         this.purchaseOrderRepository = purchaseOrderRepository;
         this.purchaseRequestRepository = purchaseRequestRepository;
-
+        this.quotationRepository = quotationRepository;
     }
     // Update purchase order status
     public PurchaseOrderResponse updateOrderStatus(
@@ -58,6 +60,22 @@ public class PurchaseOrderService {
                 || order.getStatus() == PurchaseOrderStatus.CANCELLED) {
             throw new IllegalStateException(
                     "Cannot update a completed or cancelled Purchase Order");
+        }
+
+        boolean allowedTransition =
+                (order.getStatus() == PurchaseOrderStatus.CREATED
+                        && newStatus == PurchaseOrderStatus.SENT)
+                || (order.getStatus() == PurchaseOrderStatus.SENT
+                        && newStatus == PurchaseOrderStatus.CONFIRMED)
+                || (order.getStatus() == PurchaseOrderStatus.CONFIRMED
+                        && (newStatus == PurchaseOrderStatus.PARTIALLY_RECEIVED
+                            || newStatus == PurchaseOrderStatus.COMPLETED))
+                || (order.getStatus() == PurchaseOrderStatus.PARTIALLY_RECEIVED
+                        && newStatus == PurchaseOrderStatus.COMPLETED);
+        if (!allowedTransition) {
+            throw new IllegalStateException(
+                    "Invalid purchase order status transition from "
+                            + order.getStatus() + " to " + newStatus + ".");
         }
 
         order.setStatus(newStatus);
@@ -121,6 +139,15 @@ public class PurchaseOrderService {
 
             throw new IllegalStateException(
                     "Only approved purchase requests can become orders.");
+        }
+
+        // A purchase order must use the supplier selected through an accepted quotation.
+        boolean selectedQuotationExists =
+                quotationRepository.existsByPurchaseRequestIdAndSupplierIdAndStatus(
+                        request.purchaseRequestId(), request.supplierId(), "ACCEPTED");
+        if (!selectedQuotationExists) {
+            throw new IllegalStateException(
+                    "Select a supplier from an accepted quotation before creating a purchase order.");
         }
 
         // Prevent duplicate purchase orders

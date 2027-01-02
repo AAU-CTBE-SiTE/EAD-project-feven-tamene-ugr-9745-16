@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.hotel.procurement_service.dto.purchaseorder.request.UpdatePurchaseOrderStatusRequest;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,6 +31,7 @@ public class PurchaseOrderController {
     // Create a purchase order
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('PROCUREMENT_OFFICER') and !hasRole('ADMIN')")
     public PurchaseOrderResponse createOrder(
             @Valid @RequestBody CreatePurchaseOrderRequest request) {
 
@@ -38,12 +40,14 @@ public class PurchaseOrderController {
 
     // Get all purchase orders
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROCUREMENT_OFFICER', 'STOREKEEPER')")
     public List<PurchaseOrderResponse> getAllOrders() {
         return purchaseOrderService.getAllOrders();
     }
 
     // Get one purchase order
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROCUREMENT_OFFICER', 'STOREKEEPER')")
     public PurchaseOrderResponse getOrderById(
             @PathVariable Long id) {
 
@@ -52,6 +56,7 @@ public class PurchaseOrderController {
 
     // Get orders belonging to one supplier
     @GetMapping("/supplier/{supplierId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROCUREMENT_OFFICER', 'STOREKEEPER')")
     public List<PurchaseOrderResponse> getOrdersBySupplier(
             @PathVariable Long supplierId) {
 
@@ -60,12 +65,14 @@ public class PurchaseOrderController {
 
     // Get orders by status
     @GetMapping("/status/{status}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROCUREMENT_OFFICER', 'STOREKEEPER')")
     public List<PurchaseOrderResponse> getOrdersByStatus(
             @PathVariable PurchaseOrderStatus status) {
 
         return purchaseOrderService.getOrdersByStatus(status);
     }
     @PutMapping("/{id}/status")
+    @PreAuthorize("hasRole('PROCUREMENT_OFFICER') and !hasRole('ADMIN')")
     public ResponseEntity<PurchaseOrderResponse> updateOrderStatus(
             @PathVariable Long id,
             @Valid @RequestBody UpdatePurchaseOrderStatusRequest request) {
@@ -75,6 +82,7 @@ public class PurchaseOrderController {
         );
     }
     @PutMapping("/{id}/cancel")
+    @PreAuthorize("hasRole('PROCUREMENT_OFFICER') and !hasRole('ADMIN')")
     public ResponseEntity<PurchaseOrderResponse> cancelOrder(
             @PathVariable Long id,
             @Valid @RequestBody CancelPurchaseOrderRequest request) {

@@ -1,0 +1,29 @@
+.user-management-page { display: grid; gap: 22px; }
+.user-management-header, .user-management-list-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.user-management-header h1 { margin: 4px 0; }
+.user-management-eyebrow { margin: 0; color: #64748b; font-size: 12px; letter-spacing: .12em; font-weight: 700; }
+.user-management-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 22px; }
+.user-management-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.user-management-form > label { display: grid; gap: 7px; font-weight: 600; color: #334155; }
+.user-management-form input:not([type=checkbox]), .user-management-form select, .user-management-list-heading input { width: 100%; min-height: 42px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; font: inherit; }
+.user-role-options { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px 20px; border: 1px solid #e2e8f0; border-radius: 9px; padding: 14px; }
+.user-role-options legend { font-weight: 700; padding: 0 6px; }
+.user-role-options label, .user-active-toggle { display: flex !important; align-items: center; gap: 7px; }
+.user-active-toggle { grid-column: 1 / -1; }
+.user-management-form-actions { grid-column: 1 / -1; display: flex; gap: 10px; }
+.user-management-page button { border: 0; border-radius: 8px; padding: 10px 14px; background: #173b63; color: white; cursor: pointer; }
+.user-management-page button:disabled { opacity: .6; cursor: wait; }
+.user-management-page button.secondary { background: #e2e8f0; color: #334155; }
+.user-management-alert { border-radius: 8px; padding: 12px 15px; }
+.user-management-alert.error { background: #fee2e2; color: #991b1b; }
+.user-management-alert.success { background: #dcfce7; color: #166534; }
+.user-management-list-heading input { max-width: 320px; }
+.user-management-table-wrap { overflow-x: auto; }
+.user-management-table-wrap table { width: 100%; border-collapse: collapse; }
+.user-management-table-wrap th, .user-management-table-wrap td { text-align: left; padding: 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+.user-management-table-wrap td small { display: block; color: #64748b; margin-top: 4px; }
+.user-management-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.user-status { display: inline-block; border-radius: 999px; padding: 4px 9px; font-size: 12px; }
+.user-status.active { background: #dcfce7; color: #166534; }
+.user-status.inactive { background: #f1f5f9; color: #475569; }
+@media (max-width: 700px) { .user-management-form { grid-template-columns: 1fr; } }

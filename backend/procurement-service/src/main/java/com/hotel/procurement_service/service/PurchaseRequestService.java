@@ -1,4 +1,3 @@
-
 package com.hotel.procurement_service.service;
 
 import com.hotel.procurement_service.dto.request.CreatePurchaseRequest;
@@ -10,7 +9,11 @@ import com.hotel.procurement_service.entity.PurchaseRequest;
 import com.hotel.procurement_service.entity.PurchaseRequestItem;
 import com.hotel.procurement_service.enums.PurchaseRequestStatus;
 import com.hotel.procurement_service.repository.PurchaseRequestRepository;
+import com.hotel.procurement_service.security.UserAuthenticationDetails;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,190 +26,193 @@ public class PurchaseRequestService {
 
     private final PurchaseRequestRepository purchaseRequestRepository;
 
-    public PurchaseRequestService(
-            PurchaseRequestRepository purchaseRequestRepository) {
+    public PurchaseRequestService(PurchaseRequestRepository purchaseRequestRepository) {
         this.purchaseRequestRepository = purchaseRequestRepository;
     }
 
-    // Create a new purchase request
-    public PurchaseRequestResponse createRequest(CreatePurchaseRequest request) {
+    public PurchaseRequestResponse createRequest(CreatePurchaseRequest request, Authentication authentication) {
+        UserAuthenticationDetails user = getUserDetails(authentication);
+        if (!hasRole(authentication, "EMPLOYEE") || hasRole(authentication, "ADMIN")) {
+            throw new AccessDeniedException("Only employees can create purchase requests.");
+        }
 
         PurchaseRequest purchaseRequest = new PurchaseRequest();
-
-        purchaseRequest.setRequesterId(request.requesterId());
-        purchaseRequest.setDepartmentId(request.departmentId());
+        purchaseRequest.setRequesterId(user.userId());
+        purchaseRequest.setDepartmentId(user.departmentId());
         purchaseRequest.setReason(request.reason());
-        purchaseRequest.setStatus(PurchaseRequestStatus.PENDING);
+        purchaseRequest.setStatus(PurchaseRequestStatus.PENDING_DEPARTMENT_HEAD);
 
         for (PurchaseRequestItemRequest itemRequest : request.items()) {
-
             PurchaseRequestItem item = new PurchaseRequestItem();
-
             item.setItemId(itemRequest.itemId());
             item.setItemName(itemRequest.itemName());
             item.setRequestedQuantity(itemRequest.requestedQuantity());
             item.setNotes(itemRequest.notes());
-
             purchaseRequest.addItem(item);
         }
-
-        PurchaseRequest saved =
-                purchaseRequestRepository.save(purchaseRequest);
-
-        return toResponse(saved);
+        return toResponse(purchaseRequestRepository.save(purchaseRequest));
     }
 
-    // Retrieve one request by ID
     @Transactional(readOnly = true)
-    public PurchaseRequestResponse getRequestById(Long id) {
-
-        PurchaseRequest request = purchaseRequestRepository
-                .findWithItemsById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException(
-                                "Purchase request not found with ID: " + id));
-
+    public PurchaseRequestResponse getRequestById(Long id, Authentication authentication) {
+        PurchaseRequest request = purchaseRequestRepository.findWithItemsById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Purchase request not found with ID: " + id));
+        checkCanView(request, authentication);
         return toResponse(request);
     }
 
-    // Retrieve all requests as summaries
     @Transactional(readOnly = true)
     public List<PurchaseRequestSummaryResponse> getAllRequests() {
-
-        return purchaseRequestRepository
-                .findAllByOrderByCreatedAtDesc()
-                .stream()
-                .map(this::toSummaryResponse)
-                .toList();
+        return purchaseRequestRepository.findAllByOrderByCreatedAtDesc()
+                .stream().map(this::toSummaryResponse).toList();
     }
 
-    // Retrieve requests belonging to one requester
     @Transactional(readOnly = true)
-    public List<PurchaseRequestSummaryResponse> getRequestsByRequester(
-            Long requesterId) {
-
-        return purchaseRequestRepository
-                .findByRequesterIdOrderByCreatedAtDesc(requesterId)
-                .stream()
-                .map(this::toSummaryResponse)
-                .toList();
+    public List<PurchaseRequestSummaryResponse> getRequestsByRequester(Long requesterId, Authentication authentication) {
+        UserAuthenticationDetails user = getUserDetails(authentication);
+        boolean privileged = hasRole(authentication, "ADMIN") || hasRole(authentication, "PROCUREMENT_OFFICER");
+        if (!privileged && !requesterId.equals(user.userId())) {
+            throw new AccessDeniedException("You can only view your own purchase requests.");
+        }
+        List<PurchaseRequest> requests = purchaseRequestRepository.findByRequesterIdOrderByCreatedAtDesc(requesterId);
+        requests.forEach(request -> checkCanView(request, authentication));
+        return requests.stream().map(this::toSummaryResponse).toList();
     }
 
-    // Retrieve requests belonging to one department
     @Transactional(readOnly = true)
-    public List<PurchaseRequestSummaryResponse> getRequestsByDepartment(
-            Long departmentId) {
-
-        return purchaseRequestRepository
-                .findByDepartmentIdOrderByCreatedAtDesc(departmentId)
-                .stream()
-                .map(this::toSummaryResponse)
-                .toList();
+    public List<PurchaseRequestSummaryResponse> getRequestsByDepartment(Long departmentId, Authentication authentication) {
+        UserAuthenticationDetails user = getUserDetails(authentication);
+        boolean privileged = hasRole(authentication, "ADMIN") || hasRole(authentication, "PROCUREMENT_OFFICER");
+        boolean ownDepartmentHead = hasRole(authentication, "DEPARTMENT_HEAD")
+                && user.departmentId() != null && user.departmentId().equals(departmentId);
+        if (!privileged && !ownDepartmentHead) {
+            throw new AccessDeniedException("You cannot view requests from this department.");
+        }
+        return purchaseRequestRepository.findByDepartmentIdOrderByCreatedAtDesc(departmentId)
+                .stream().map(this::toSummaryResponse).toList();
     }
 
-    // Approve a pending request
-    public PurchaseRequestResponse approveRequest(
-            Long requestId, Long reviewerId) {
-
+    public PurchaseRequestResponse approveRequest(Long requestId, Authentication authentication) {
+        UserAuthenticationDetails user = getUserDetails(authentication);
         PurchaseRequest request = getRequestEntity(requestId);
-
-        if (request.getStatus() != PurchaseRequestStatus.PENDING) {
-            throw new IllegalStateException(
-                    "Only pending requests can be approved.");
+        if (hasRole(authentication, "ADMIN")) {
+            throw new AccessDeniedException("Administrators cannot approve purchase requests.");
         }
 
-        request.setStatus(PurchaseRequestStatus.APPROVED);
-        request.setReviewedBy(reviewerId);
-        request.setReviewedAt(LocalDateTime.now());
+        if (hasRole(authentication, "DEPARTMENT_HEAD")) {
+            ensureOwnDepartment(request, user);
+            if (request.getStatus() != PurchaseRequestStatus.PENDING_DEPARTMENT_HEAD) {
+                throw new IllegalStateException("Only requests awaiting Department Head approval can be approved.");
+            }
+            request.setDepartmentHeadApprovedBy(user.userId());
+            request.setDepartmentHeadApprovedAt(LocalDateTime.now());
+            request.setStatus(PurchaseRequestStatus.PENDING_PROCUREMENT);
+        } else if (hasRole(authentication, "PROCUREMENT_OFFICER")) {
+            if (request.getStatus() != PurchaseRequestStatus.PENDING_PROCUREMENT) {
+                throw new IllegalStateException("Only requests approved by the Department Head can receive Procurement approval.");
+            }
+            request.setProcurementApprovedBy(user.userId());
+            request.setProcurementApprovedAt(LocalDateTime.now());
+            request.setStatus(PurchaseRequestStatus.APPROVED);
+            request.setReviewedBy(user.userId());
+            request.setReviewedAt(LocalDateTime.now());
+        } else {
+            throw new AccessDeniedException("Only the Department Head or Procurement Officer can approve requests.");
+        }
+
         request.setRejectionReason(null);
-
         PurchaseRequest saved = purchaseRequestRepository.save(request);
-
-        return toResponse(
-                purchaseRequestRepository.findWithItemsById(saved.getId())
-                        .orElseThrow());
-
+        return toResponse(purchaseRequestRepository.findWithItemsById(saved.getId()).orElseThrow());
     }
 
-    // Reject a pending request
-    public PurchaseRequestResponse rejectRequest(
-            Long requestId, Long reviewerId, String rejectionReason) {
-
+    public PurchaseRequestResponse rejectRequest(Long requestId, String rejectionReason, Authentication authentication) {
+        UserAuthenticationDetails user = getUserDetails(authentication);
         PurchaseRequest request = getRequestEntity(requestId);
-
-        if (request.getStatus() != PurchaseRequestStatus.PENDING) {
-            throw new IllegalStateException(
-                    "Only pending requests can be rejected.");
+        if (hasRole(authentication, "ADMIN")) {
+            throw new AccessDeniedException("Administrators cannot reject purchase requests.");
+        }
+        if (rejectionReason == null || rejectionReason.isBlank()) {
+            throw new IllegalArgumentException("A rejection reason is required.");
         }
 
-        if (rejectionReason == null || rejectionReason.isBlank()) {
-            throw new IllegalArgumentException(
-                    "A rejection reason is required.");
+        if (hasRole(authentication, "DEPARTMENT_HEAD")) {
+            ensureOwnDepartment(request, user);
+            if (request.getStatus() != PurchaseRequestStatus.PENDING_DEPARTMENT_HEAD) {
+                throw new IllegalStateException("Only requests awaiting Department Head approval can be rejected.");
+            }
+        } else if (hasRole(authentication, "PROCUREMENT_OFFICER")) {
+            if (request.getStatus() != PurchaseRequestStatus.PENDING_PROCUREMENT) {
+                throw new IllegalStateException("Only requests awaiting Procurement approval can be rejected.");
+            }
+        } else {
+            throw new AccessDeniedException("Only the Department Head or Procurement Officer can reject requests.");
         }
 
         request.setStatus(PurchaseRequestStatus.REJECTED);
-        request.setReviewedBy(reviewerId);
+        request.setReviewedBy(user.userId());
         request.setReviewedAt(LocalDateTime.now());
-        request.setRejectionReason(rejectionReason);
-
+        request.setRejectionReason(rejectionReason.trim());
         PurchaseRequest saved = purchaseRequestRepository.save(request);
-
-        return toResponse(
-                purchaseRequestRepository.findWithItemsById(saved.getId())
-                        .orElseThrow());
+        return toResponse(purchaseRequestRepository.findWithItemsById(saved.getId()).orElseThrow());
     }
 
-    // Find a request entity or report that it does not exist
+    private void ensureOwnDepartment(PurchaseRequest request, UserAuthenticationDetails user) {
+        if (user.departmentId() == null || !user.departmentId().equals(request.getDepartmentId())) {
+            throw new AccessDeniedException("Department Heads can review requests from their own department only.");
+        }
+    }
+
+    private void checkCanView(PurchaseRequest request, Authentication authentication) {
+        UserAuthenticationDetails user = getUserDetails(authentication);
+        boolean privileged = hasRole(authentication, "ADMIN")
+                || hasRole(authentication, "PROCUREMENT_OFFICER")
+                || hasRole(authentication, "STOREKEEPER");
+        boolean owner = request.getRequesterId().equals(user.userId());
+        boolean ownDepartmentHead = hasRole(authentication, "DEPARTMENT_HEAD")
+                && user.departmentId() != null && user.departmentId().equals(request.getDepartmentId());
+        if (!privileged && !owner && !ownDepartmentHead) {
+            throw new AccessDeniedException("You are not allowed to view this purchase request.");
+        }
+    }
+
+    private UserAuthenticationDetails getUserDetails(Authentication authentication) {
+        if (authentication == null || !(authentication.getDetails() instanceof UserAuthenticationDetails details)
+                || details.userId() == null) {
+            throw new AccessDeniedException("Authenticated user details are missing.");
+        }
+        return details;
+    }
+
+    private boolean hasRole(Authentication authentication, String role) {
+        if (authentication == null) return false;
+        return authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(authority -> authority.equals("ROLE_" + role) || authority.equals(role));
+    }
+
     private PurchaseRequest getRequestEntity(Long id) {
-
         return purchaseRequestRepository.findById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException(
-                                "Purchase request not found with ID: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Purchase request not found with ID: " + id));
     }
 
-    // Convert entity into detailed response DTO
     private PurchaseRequestResponse toResponse(PurchaseRequest request) {
-
-        List<PurchaseRequestItemResponse> items =
-                request.getItems()
-                        .stream()
-                        .map(item -> new PurchaseRequestItemResponse(
-                                item.getId(),
-                                item.getItemId(),
-                                item.getItemName(),
-                                item.getRequestedQuantity(),
-                                item.getNotes()
-                        ))
-                        .toList();
-
+        List<PurchaseRequestItemResponse> items = request.getItems().stream()
+                .map(item -> new PurchaseRequestItemResponse(
+                        item.getId(), item.getItemId(), item.getItemName(),
+                        item.getRequestedQuantity(), item.getNotes()))
+                .toList();
         return new PurchaseRequestResponse(
-                request.getId(),
-                request.getRequesterId(),
-                request.getDepartmentId(),
-                request.getReason(),
-                request.getStatus(),
-                request.getReviewedBy(),
-                request.getReviewedAt(),
-                request.getRejectionReason(),
-                request.getCreatedAt(),
-                request.getUpdatedAt(),
-                items
-        );
+                request.getId(), request.getRequesterId(), request.getDepartmentId(),
+                request.getReason(), request.getStatus(),
+                request.getDepartmentHeadApprovedBy(), request.getDepartmentHeadApprovedAt(),
+                request.getProcurementApprovedBy(), request.getProcurementApprovedAt(),
+                request.getReviewedBy(), request.getReviewedAt(), request.getRejectionReason(),
+                request.getCreatedAt(), request.getUpdatedAt(), items);
     }
 
-    // Convert entity into shorter summary response DTO
-    private PurchaseRequestSummaryResponse toSummaryResponse(
-            PurchaseRequest request) {
-
+    private PurchaseRequestSummaryResponse toSummaryResponse(PurchaseRequest request) {
         return new PurchaseRequestSummaryResponse(
-                request.getId(),
-                request.getRequesterId(),
-                request.getDepartmentId(),
-                request.getReason(),
-                request.getStatus(),
-                request.getCreatedAt()
-        );
+                request.getId(), request.getRequesterId(), request.getDepartmentId(),
+                request.getReason(), request.getStatus(), request.getCreatedAt());
     }
 }
-

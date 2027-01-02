@@ -8,5 +8,7 @@ public record UserResponse(
         String email,
         String phone,
         String department,
-        Set<String> roles
+        Long departmentId,
+        Set<String> roles,
+        boolean active
 ) {}

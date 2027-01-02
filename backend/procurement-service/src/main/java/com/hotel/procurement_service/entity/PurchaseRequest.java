@@ -26,8 +26,21 @@ public class PurchaseRequest {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private PurchaseRequestStatus status = PurchaseRequestStatus.PENDING;
+    private PurchaseRequestStatus status = PurchaseRequestStatus.PENDING_DEPARTMENT_HEAD;
 
+    @Column(name = "department_head_approved_by")
+    private Long departmentHeadApprovedBy;
+
+    @Column(name = "department_head_approved_at")
+    private LocalDateTime departmentHeadApprovedAt;
+
+    @Column(name = "procurement_approved_by")
+    private Long procurementApprovedBy;
+
+    @Column(name = "procurement_approved_at")
+    private LocalDateTime procurementApprovedAt;
+
+    // Retained for the final decision/rejection audit trail.
     @Column(name = "reviewed_by")
     private Long reviewedBy;
 
@@ -43,15 +56,10 @@ public class PurchaseRequest {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    @OneToMany(
-            mappedBy = "purchaseRequest",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
+    @OneToMany(mappedBy = "purchaseRequest", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseRequestItem> items = new ArrayList<>();
 
-    public PurchaseRequest() {
-    }
+    public PurchaseRequest() {}
 
     @PrePersist
     protected void onCreate() {
@@ -70,75 +78,30 @@ public class PurchaseRequest {
         item.setPurchaseRequest(this);
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public Long getRequesterId() {
-        return requesterId;
-    }
-
-    public void setRequesterId(Long requesterId) {
-        this.requesterId = requesterId;
-    }
-
-    public Long getDepartmentId() {
-        return departmentId;
-    }
-
-    public void setDepartmentId(Long departmentId) {
-        this.departmentId = departmentId;
-    }
-
-    public String getReason() {
-        return reason;
-    }
-
-    public void setReason(String reason) {
-        this.reason = reason;
-    }
-
-    public PurchaseRequestStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(PurchaseRequestStatus status) {
-        this.status = status;
-    }
-
-    public Long getReviewedBy() {
-        return reviewedBy;
-    }
-
-    public void setReviewedBy(Long reviewedBy) {
-        this.reviewedBy = reviewedBy;
-    }
-
-    public LocalDateTime getReviewedAt() {
-        return reviewedAt;
-    }
-
-    public void setReviewedAt(LocalDateTime reviewedAt) {
-        this.reviewedAt = reviewedAt;
-    }
-
-    public String getRejectionReason() {
-        return rejectionReason;
-    }
-
-    public void setRejectionReason(String rejectionReason) {
-        this.rejectionReason = rejectionReason;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public List<PurchaseRequestItem> getItems() {
-        return items;
-    }
+    public Long getId() { return id; }
+    public Long getRequesterId() { return requesterId; }
+    public void setRequesterId(Long requesterId) { this.requesterId = requesterId; }
+    public Long getDepartmentId() { return departmentId; }
+    public void setDepartmentId(Long departmentId) { this.departmentId = departmentId; }
+    public String getReason() { return reason; }
+    public void setReason(String reason) { this.reason = reason; }
+    public PurchaseRequestStatus getStatus() { return status; }
+    public void setStatus(PurchaseRequestStatus status) { this.status = status; }
+    public Long getDepartmentHeadApprovedBy() { return departmentHeadApprovedBy; }
+    public void setDepartmentHeadApprovedBy(Long value) { this.departmentHeadApprovedBy = value; }
+    public LocalDateTime getDepartmentHeadApprovedAt() { return departmentHeadApprovedAt; }
+    public void setDepartmentHeadApprovedAt(LocalDateTime value) { this.departmentHeadApprovedAt = value; }
+    public Long getProcurementApprovedBy() { return procurementApprovedBy; }
+    public void setProcurementApprovedBy(Long value) { this.procurementApprovedBy = value; }
+    public LocalDateTime getProcurementApprovedAt() { return procurementApprovedAt; }
+    public void setProcurementApprovedAt(LocalDateTime value) { this.procurementApprovedAt = value; }
+    public Long getReviewedBy() { return reviewedBy; }
+    public void setReviewedBy(Long reviewedBy) { this.reviewedBy = reviewedBy; }
+    public LocalDateTime getReviewedAt() { return reviewedAt; }
+    public void setReviewedAt(LocalDateTime reviewedAt) { this.reviewedAt = reviewedAt; }
+    public String getRejectionReason() { return rejectionReason; }
+    public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public List<PurchaseRequestItem> getItems() { return items; }
 }

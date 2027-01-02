@@ -15,6 +15,11 @@ import SuppliersPage from './pages/SuppliersPage'
 import InventoryPage from './pages/InventoryPage'
 import CategoriesPage from './pages/CategoriesPage'
 import ProcurementPage from './pages/ProcurementPage'
+import QuotationsPage from './pages/QuotationsPage'
+import UserManagementPage from './pages/UserManagementPage'
+import PurchaseOrdersPage from './pages/PurchaseOrdersPage'
+import GoodsReceiptsPage from './pages/GoodsReceiptsPage'
+import InvoicesPage from './pages/InvoicesPage'
 
 function App() {
   return (
@@ -32,6 +37,11 @@ function App() {
             <Route path="/inventory" element={<InventoryPage />} />
             <Route path="/categories" element={<CategoriesPage />} />
             <Route path="/procurement" element={<ProcurementPage />} />
+            <Route path="/quotations" element={<QuotationsPage />} />
+            <Route path="/users" element={<UserManagementPage />} />
+            <Route path="/purchase-orders" element={<PurchaseOrdersPage />} />
+            <Route path="/goods-receipts" element={<GoodsReceiptsPage />} />
+            <Route path="/invoices" element={<InvoicesPage />} />
           </Route>
         </Route>
 

@@ -3,16 +3,77 @@ import { useAuth } from '../hooks/useAuth'
 import './DashboardLayout.css'
 
 const navigation = [
-  { name: 'Dashboard', path: '/dashboard', icon: '⌂' },
-  { name: 'Suppliers', path: '/suppliers', icon: '♧' },
-  { name: 'Inventory', path: '/inventory', icon: '▦' },
-  { name: 'Categories', path: '/categories', icon: '▤' },
-  { name: 'Procurement', path: '/procurement', icon: '⇄' },
+  {
+    name: 'Dashboard',
+    path: '/dashboard',
+    icon: '⌂',
+    roles: ['ADMIN', 'STOREKEEPER', 'PROCUREMENT_OFFICER', 'DEPARTMENT_HEAD', 'EMPLOYEE'],
+  },
+  {
+    name: 'Suppliers',
+    path: '/suppliers',
+    icon: '♧',
+    roles: ['ADMIN', 'STOREKEEPER', 'PROCUREMENT_OFFICER'],
+  },
+  {
+    name: 'Inventory',
+    path: '/inventory',
+    icon: '▦',
+    roles: ['ADMIN', 'STOREKEEPER', 'PROCUREMENT_OFFICER', 'DEPARTMENT_HEAD', 'EMPLOYEE'],
+  },
+  {
+    name: 'Categories',
+    path: '/categories',
+    icon: '▤',
+    roles: ['ADMIN', 'STOREKEEPER', 'PROCUREMENT_OFFICER', 'DEPARTMENT_HEAD', 'EMPLOYEE'],
+  },
+  {
+    name: 'Procurement',
+    path: '/procurement',
+    icon: '⇄',
+    roles: ['ADMIN', 'STOREKEEPER', 'PROCUREMENT_OFFICER', 'DEPARTMENT_HEAD', 'EMPLOYEE'],
+  },
+  {
+    name: 'Quotations',
+    path: '/quotations',
+    icon: '▧',
+    roles: ['ADMIN', 'PROCUREMENT_OFFICER'],
+  },
+  {
+    name: 'Purchase Orders',
+    path: '/purchase-orders',
+    icon: '▣',
+    roles: ['ADMIN', 'PROCUREMENT_OFFICER', 'STOREKEEPER'],
+  },
+  {
+    name: 'Goods Receipts',
+    path: '/goods-receipts',
+    icon: '⇩',
+    roles: ['ADMIN', 'PROCUREMENT_OFFICER', 'STOREKEEPER'],
+  },
+  {
+    name: 'Invoices',
+    path: '/invoices',
+    icon: '▤',
+    roles: ['ADMIN', 'PROCUREMENT_OFFICER', 'STOREKEEPER'],
+  },
+  {
+    name: 'User Management',
+    path: '/users',
+    icon: '♙',
+    roles: ['ADMIN'],
+  },
 ]
 
 function DashboardLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+
+  const roles = user?.roles || []
+
+  const visibleNavigation = navigation.filter((item) =>
+    item.roles.some((role) => roles.includes(role))
+  )
 
   const handleLogout = () => {
     logout()
@@ -29,7 +90,6 @@ function DashboardLayout() {
 
   return (
     <div className="app-shell">
-
       <aside className="sidebar">
         <div className="sidebar-brand">
           <div className="brand-mark">H</div>
@@ -45,7 +105,7 @@ function DashboardLayout() {
         </div>
 
         <nav className="sidebar-nav">
-          {navigation.map((item) => (
+          {visibleNavigation.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
@@ -77,7 +137,6 @@ function DashboardLayout() {
       </aside>
 
       <div className="workspace">
-
         <header className="topbar">
           <div className="topbar-title">
             <span>HOTEL OPERATIONS</span>
@@ -104,10 +163,10 @@ function DashboardLayout() {
         <main className="workspace-content">
           <Outlet />
         </main>
-
       </div>
     </div>
   )
 }
 
 export default DashboardLayout
+

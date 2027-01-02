@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import api from '../services/api'
 import AuthContext from './AppContext'
@@ -38,10 +37,14 @@ export function AuthProvider({ children }) {
     const newAuth = {
       token: data.token,
       tokenType: data.tokenType || 'Bearer',
+      roles: data.roles || [],
+      departmentId: data.departmentId ?? null,
       user: {
         userId: data.userId,
         fullName: data.fullName,
         email: data.email,
+        roles: data.roles || [],
+        departmentId: data.departmentId ?? null,
       },
     }
 
@@ -69,3 +72,4 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   )
 }
+

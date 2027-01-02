@@ -6,6 +6,8 @@ import com.hotel.procurement_service.dto.response.PurchaseRequestSummaryResponse
 import com.hotel.procurement_service.service.PurchaseRequestService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,63 +23,70 @@ public class PurchaseRequestController {
         this.purchaseRequestService = purchaseRequestService;
     }
 
-    // Create a purchase request
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public PurchaseRequestResponse createRequest(
-            @Valid @RequestBody CreatePurchaseRequest request) {
+            @Valid @RequestBody CreatePurchaseRequest request,
+            Authentication authentication) {
 
-        return purchaseRequestService.createRequest(request);
+        return purchaseRequestService.createRequest(request, authentication);
     }
 
-    // Get all purchase requests
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROCUREMENT_OFFICER', 'STOREKEEPER')")
     public List<PurchaseRequestSummaryResponse> getAllRequests() {
         return purchaseRequestService.getAllRequests();
     }
 
-    // Get one purchase request
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'DEPARTMENT_HEAD', 'PROCUREMENT_OFFICER', 'ADMIN', 'STOREKEEPER')")
     public PurchaseRequestResponse getRequestById(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
 
-        return purchaseRequestService.getRequestById(id);
+        return purchaseRequestService.getRequestById(id, authentication);
     }
 
-    // Get requests by requester
     @GetMapping("/requester/{requesterId}")
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'DEPARTMENT_HEAD', 'PROCUREMENT_OFFICER', 'ADMIN')")
     public List<PurchaseRequestSummaryResponse> getRequestsByRequester(
-            @PathVariable Long requesterId) {
+            @PathVariable Long requesterId,
+            Authentication authentication) {
 
-        return purchaseRequestService.getRequestsByRequester(requesterId);
+        return purchaseRequestService.getRequestsByRequester(
+                requesterId, authentication);
     }
 
-    // Get requests by department
     @GetMapping("/department/{departmentId}")
+    @PreAuthorize("hasAnyRole('DEPARTMENT_HEAD', 'PROCUREMENT_OFFICER', 'ADMIN')")
     public List<PurchaseRequestSummaryResponse> getRequestsByDepartment(
-            @PathVariable Long departmentId) {
+            @PathVariable Long departmentId,
+            Authentication authentication) {
 
-        return purchaseRequestService.getRequestsByDepartment(departmentId);
+        return purchaseRequestService.getRequestsByDepartment(
+                departmentId, authentication);
     }
 
-    // Approve a purchase request
     @PutMapping("/{id}/approve")
+    @PreAuthorize("hasAnyRole('DEPARTMENT_HEAD', 'PROCUREMENT_OFFICER')")
     public PurchaseRequestResponse approveRequest(
             @PathVariable Long id,
-            @RequestParam Long reviewerId) {
+            Authentication authentication) {
 
-        return purchaseRequestService.approveRequest(id, reviewerId);
+        return purchaseRequestService.approveRequest(id, authentication);
     }
 
-    // Reject a purchase request
     @PutMapping("/{id}/reject")
+    @PreAuthorize("hasAnyRole('DEPARTMENT_HEAD', 'PROCUREMENT_OFFICER')")
     public PurchaseRequestResponse rejectRequest(
             @PathVariable Long id,
-            @RequestParam Long reviewerId,
-            @RequestParam String rejectionReason) {
+            @RequestParam String rejectionReason,
+            Authentication authentication) {
 
         return purchaseRequestService.rejectRequest(
-                id, reviewerId, rejectionReason);
+                id, rejectionReason, authentication);
     }
 }
+
 
